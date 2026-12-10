@@ -78,7 +78,7 @@ double NESTcalc::PhotonTime(INTERACTION_TYPE species, bool exciton,
     if (species <= Cf) {  // NR
       tau3 = RandomGen::rndm()->rand_gauss(23.97,0.17,true); //arXiv:1802.06162
       tau1 = RandomGen::rndm()->rand_gauss( 3.27,0.66,true); //arXiv:1802.06162
-      SingTripRatio = 0.269; if (exciton) tauR = 0.5;
+      SingTripRatio = 0.269; if (!exciton) tauR = 0.5;
     }
     else if (species == ion) {
       // e.g., alphas

@@ -787,9 +787,12 @@ YieldResult NESTcalc::GetYieldNR(double energy, double density, double dfield,
         "ERROR: You need a minimum of 12 nuisance parameters for the mean "
         "yields.");
   }
-  if (energy > HIGH_E_NR)
-    cerr << "\nWARNING: No data out here, you are beyond the AmBe endpoint of "
-            "about 300 keV.\n";
+  if ( energy > HIGH_E_NR ) {
+    static std::once_flag henr_print_statement;
+    std::call_once(henr_print_statement, []() {
+	cerr << "\nWARNING: No data out here, you are beyond the AmBe endpoint of about 300 keV.\n";
+      });
+  }
   int massNumber;
   double ScaleFactor[2] = {1., 1.};
   if (ValidityTests::nearlyEqual(massNum, 0.))

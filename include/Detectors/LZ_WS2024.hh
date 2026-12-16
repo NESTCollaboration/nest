@@ -147,9 +147,9 @@ class LZ_Detector_2024 : public VDetector {
     PosResFlat = 3.000;  // constant syst unc in position recon res, mm
     PosResBase = 120.6;  // amplitude in mm, divided by sqrt of S2 area
 
-    m_NRYieldsParam = m_NRYieldsParam_WS2024;
-    m_ERYieldsParam = m_ERYieldsParam_WS2024;
-    m_NRERWidthsParam = m_NRERWidthsParam_WS2024;
+    m_NRYieldsParam = m_NRYieldsParam_EFT2024;//m_NRYieldsParam_WS2024;
+    m_ERYieldsParam = m_ERYieldsParam_EFT2024;//m_ERYieldsParam_WS2024;
+    m_NRERWidthsParam = m_NRERWidthsParam_EFT2024;//m_NRERWidthsParam_WS2024;
   }
 
   // EFT2024 settings
@@ -376,9 +376,9 @@ class LZ_Detector_2024 : public VDetector {
   inline static std::vector<double> m_NRERWidthsParam_EFT2024 = {1.076, 1.061, -0.707, 0.5, 0.19, 2.25, -0.000905, 0.03174, 2.588, 0.3627, -0.3583, 0.0, 0.02377, 0.06211, 5.2, 1.359, -2.599};
 
   // Active model parameters
-  std::vector<double> m_NRYieldsParam = m_NRYieldsParam_WS2024;
-  std::vector<double> m_ERYieldsParam = m_ERYieldsParam_WS2024;
-  std::vector<double> m_NRERWidthsParam = m_NRERWidthsParam_WS2024;
+  std::vector<double> m_NRYieldsParam = m_NRYieldsParam_EFT2024;//m_NRYieldsParam_WS2024;
+  std::vector<double> m_ERYieldsParam = m_ERYieldsParam_EFT2024;//m_ERYieldsParam_WS2024;
+  std::vector<double> m_NRERWidthsParam = m_NRERWidthsParam_EFT2024;//m_NRERWidthsParam_WS2024;
 };
 
 

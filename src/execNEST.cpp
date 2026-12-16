@@ -28,7 +28,7 @@ using namespace std;
 using namespace NEST;
 
 vector<double> NRERWidthsParam, NRYieldsParam, ERWeightParam,
-  ERYieldsParam = default_ERYieldsParam;
+  ERYieldsParam = {12.31, 84.91, 0.5707, 2.804, 34.04, -1., 82.57, 4.557, 0.2207, 0.1272};
 double band[NUMBINS_MAX][7], energies[3],
     AnnModERange[2] = {1.5, 6.5};  // keVee or nr (recon)
 bool BeenHere = false;
@@ -45,8 +45,8 @@ int main(int argc, char** argv) {
   if (verbosity > 0)
     cerr << "You are currently using the " << detector->getName() << " detector." << endl << endl;
   // Custom parameter modification functions
-  // detector->ExampleFunction();
-
+  detector->SetEFT2024Configuration();
+  
   if (ValidityTests::nearlyEqual(ATOM_NUM, 18.)) {
     detector->set_molarMass(39.948);
     if (verbosity > 0)
@@ -185,7 +185,8 @@ int main(int argc, char** argv) {
     NRERWidthsParam.clear();
     NRYieldsParam.clear();
     ERWeightParam.clear();
-    NRERWidthsParam.push_back(0.4);  // NR Fi (Fano factor for ionization)
+    NRERWidthsParam = {1.076, 1.061, -0.707, 0.5, 0.19, 2.25, -0.000905, 0.03174, 2.588, 0.3627, -0.3583, 0.0, 0.02377, 0.06211, 5.2, 1.359, -2.599};
+    /*NRERWidthsParam.push_back(0.4);  // NR Fi (Fano factor for ionization)
     NRERWidthsParam.push_back(0.4);  // NR Fex
     NRERWidthsParam.push_back(
         0.04);  // ampl for non-binom NR recomb fluct (-1 not 0 for off!)
@@ -201,7 +202,7 @@ int main(int argc, char** argv) {
     NRERWidthsParam.push_back(0.2964);// width parameter
     NRERWidthsParam.push_back(-.3343);// ER non-binom skewness in e-frac
     NRERWidthsParam.push_back(0.0000);// add Fi linear change term
-    NRERWidthsParam.push_back(0.0000);// add Fex linear change term
+    NRERWidthsParam.push_back(0.0000);// add Fex linear change term*/
 
     // if (type == "ER") {  // Based on XELDA L-shell 5.2 keV yields
     // https://arxiv.org/abs/2109.11487
@@ -230,7 +231,8 @@ int main(int argc, char** argv) {
       NRYieldsParam.push_back(1.0);
       NRYieldsParam.push_back(1.0);
     } else {
-      NRYieldsParam.push_back(
+      NRYieldsParam = {11.21, 1.113, 0.0522, -0.0533, 10.8, 0.53, 1.41, 0.31, 2.5, 0.5, 1.39, 1.74, 0.023, 0.0289, 74.7};
+      /*NRYieldsParam.push_back(
           11.);  // alpha, for NR model. See http://nest.physics.ucdavis.edu
       NRYieldsParam.push_back(1.1);      // beta
       NRYieldsParam.push_back(0.0480);   // gamma
@@ -245,7 +247,7 @@ int main(int argc, char** argv) {
       NRYieldsParam.push_back(
           1.0);  // makes low-E sigmoid an asymmetric one, for charge
       NRYieldsParam.push_back(
-          1.0);  // makes low-E sigmoid an asymmetric one, for light
+          1.0);  // makes low-E sigmoid an asymmetric one, for light*/
     }
   }
 

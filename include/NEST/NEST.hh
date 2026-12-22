@@ -117,10 +117,36 @@ static constexpr double RealGasA =
     0.4250;  // m^6*Pa/mol^2 or m^4*N/mol^2. For Ar: 0.1355
 static constexpr double RealGasB = 5.105e-5;  // m^3/mol. For Ar: 3.201e-5
 
-const std::vector<double> default_NRYieldsParam = {
-    11., 1.1, 0.0480, -0.0533, 12.6, 0.3, 2., 0.3, 2., 0.5, 1., 1.};//{11.1, 1.087, 0.1162, -0.1155, 2.4517, 0.3, 2.94, 0.3, 2., 0.5, 1., 1.}; for LAr
-const std::vector<double> default_NRERWidthsParam = {
-  0.4, 0.4, 0.04, 0.5, 0.19, 2.25, -0.001, 0.046452, 0.45, 0.205, -0.2, 0., 0.};//for Nq dep option: 0.046,0.45,0.205,-0.2 become .03-4,2.4-6,.3-.5,-.3
+// LAr NR: Nq power law, Thomas-Imel, c at 200 V/cm, charge and light
+// turn-ons, charge exponent, two asymmetries and the field exponent of c.
+const std::vector<double> default_NRYieldsParam =
+    ATOM_NUM == 18.
+        ? std::vector<double>{10.6049839896532, 1.110765215259802, 0.26278276,
+                              -0.53524239, 8.7794605, 0.3, 2.94, 0.6, 3.,
+                              0.88126825, 1., 1., 0.54359323}
+        : std::vector<double>{11., 1.1, 0.0480, -0.0533, 12.6, 0.3, 2., 0.3,
+                              2., 0.5, 1., 1.};
+
+// LAr NR: Fi = 0.4, Fex = [1] + [12] * mean excitons (SCENE R1 fit).
+const std::vector<double> default_NRERWidthsParam =
+    ATOM_NUM == 18.
+        ? std::vector<double>{
+            0.4,                   // [0] NR Fi intercept
+            1.2495648047158538,    // [1] NR Fex intercept
+            0.,                    // [2] NR recombination amplitude (unused in Ar)
+            0.,                    // [3] NR recombination center (unused in Ar)
+            0.,                    // [4] NR recombination width (unused in Ar)
+            0.,                    // [5] NR skewness (unused in Ar)
+            0.,                    // [6] ER Fano coefficient (unused in Ar)
+            0.,                    // [7] ER recombination amplitude (unused in Ar)
+            0.,                    // [8] ER recombination center (unused in Ar)
+            0.,                    // [9] ER recombination width (unused in Ar)
+            0.,                    // [10] ER recombination skewness (unused in Ar)
+            0.,                    // [11] NR Fi slope vs. mean ions (fixed)
+            0.026281782165432577   // [12] NR Fex slope vs. mean excitons
+          }
+        : std::vector<double>{0.4, 0.4, 0.04, 0.5, 0.19, 2.25, -0.001, 0.046452,
+                              0.45, 0.205, -0.2, 0., 0.};
 const std::vector<double> default_ERYieldsParam = {-1., -1., -1., -1., -1., -1., -1., -1., -1., -1.};
 const std::vector<double> default_betaMeansPara = {20.7, -3.2, 0.07, 0.09, -1.10, 0., 35., 1.8, 1., 1.44, 0.5, 0.840, 3.95, 3.13, 0.}; //for future
 // Fano factor of ~3 at least for ionization in NRERWidthsParam if using

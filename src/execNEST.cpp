@@ -185,7 +185,6 @@ int main(int argc, char** argv) {
     NRERWidthsParam.clear();
     NRYieldsParam.clear();
     ERWeightParam.clear();
-    NRERWidthsParam = {1.076, 1.061, -0.707, 0.5, 0.19, 2.25, -0.000905, 0.03174, 2.588, 0.3627, -0.3583, 0.0, 0.02377, 0.06211, 5.2, 1.359, -2.599};
     /*NRERWidthsParam.push_back(0.4);  // NR Fi (Fano factor for ionization)
     NRERWidthsParam.push_back(0.4);  // NR Fex
     NRERWidthsParam.push_back(
@@ -216,21 +215,30 @@ int main(int argc, char** argv) {
     ERWeightParam.push_back(0.);     // 1.8e-2
 
     if (ValidityTests::nearlyEqual(ATOM_NUM, 18.)) {  // liquid Ar
-      NRYieldsParam.push_back(
-          11.1025);  // +/-1.10 Everything from
-                     // https://docs.google.com/document/d/1vLg8vvY5bcdl4Ah4fzyE182DGWt0Wr7_FJ12_B10ujU
-      NRYieldsParam.push_back(1.087399);  // +/-0.025
-      NRYieldsParam.push_back(0.1162);       // +/-0.075
-      NRYieldsParam.push_back(-0.1155);   // +/-0.012
-      NRYieldsParam.push_back(2.4517);     // +/-0.1539
-      NRYieldsParam.push_back(0.3);       // Fixed
-      NRYieldsParam.push_back(2.94);      // +/-0.12
-      NRYieldsParam.push_back(W_DEFAULT / 1000.);
-      NRYieldsParam.push_back(DBL_MAX);
-      NRYieldsParam.push_back(0.5);  // square root
-      NRYieldsParam.push_back(1.0);
-      NRYieldsParam.push_back(1.0);
+      // LAr NR: the last yield parameter is the field exponent of c.
+      NRYieldsParam = {10.6049839896532, 1.110765215259802, 0.26278276,
+                       -0.53524239, 8.7794605, 0.3, 2.94, 0.6, 3.,
+                       0.88126825, 1., 1., 0.54359323};
+      // Fi = [0], Fex = [1] + [12] * mean excitons.
+      NRERWidthsParam = {
+          0.4,                   // [0] NR Fi intercept
+          1.2495648047158538,    // [1] NR Fex intercept
+          0.,                    // [2] NR recombination amplitude (unused in Ar)
+          0.,                    // [3] NR recombination center (unused in Ar)
+          0.,                    // [4] NR recombination width (unused in Ar)
+          0.,                    // [5] NR skewness (unused in Ar)
+          0.,                    // [6] ER Fano coefficient (unused in Ar)
+          0.,                    // [7] ER recombination amplitude (unused in Ar)
+          0.,                    // [8] ER recombination center (unused in Ar)
+          0.,                    // [9] ER recombination width (unused in Ar)
+          0.,                    // [10] ER recombination skewness (unused in Ar)
+          0.,                    // [11] NR Fi slope vs. mean ions (fixed)
+          0.026281782165432577   // [12] NR Fex slope vs. mean excitons
+      };
     } else {
+      NRERWidthsParam = {1.076, 1.061, -0.707, 0.5, 0.19, 2.25, -0.000905,
+                         0.03174, 2.588, 0.3627, -0.3583, 0.0, 0.02377,
+                         0.06211, 5.2, 1.359, -2.599};
       NRYieldsParam = {11.21, 1.113, 0.0522, -0.0533, 10.8, 0.53, 1.41, 0.31, 2.5, 0.5, 1.39, 1.74, 0.023, 0.0289, 74.7};
       /*NRYieldsParam.push_back(
           11.);  // alpha, for NR model. See http://nest.physics.ucdavis.edu

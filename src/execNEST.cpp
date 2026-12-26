@@ -22,7 +22,7 @@
 #define tZero 0.00  // day{of the year, 0 is ~Jan. 1}
 #define tStep 0.03
 #define tMax 365
-#define hiEregime 1E+2  // keV
+#define hiEregime 1E+2  // keV (NOTE: if HENR eff acting weird, then raise this)
 
 using namespace std;
 using namespace NEST;

@@ -185,6 +185,7 @@ int main(int argc, char** argv) {
     NRERWidthsParam.clear();
     NRYieldsParam.clear();
     ERWeightParam.clear();
+    NRERWidthsParam = {1.076, 1.061, -0.707, 0.5, 0.19, 2.25, -0.000905, 0.03174, 2.588, 0.3627, -0.3583, 0.0, 0.02377, 0.06211, 5.2, 1.359, -2.599};
     /*NRERWidthsParam.push_back(0.4);  // NR Fi (Fano factor for ionization)
     NRERWidthsParam.push_back(0.4);  // NR Fex
     NRERWidthsParam.push_back(
@@ -236,9 +237,6 @@ int main(int argc, char** argv) {
           0.026281782165432577   // [12] NR Fex slope vs. mean excitons
       };
     } else {
-      NRERWidthsParam = {1.076, 1.061, -0.707, 0.5, 0.19, 2.25, -0.000905,
-                         0.03174, 2.588, 0.3627, -0.3583, 0.0, 0.02377,
-                         0.06211, 5.2, 1.359, -2.599};
       NRYieldsParam = {11.21, 1.113, 0.0522, -0.0533, 10.8, 0.53, 1.41, 0.31, 2.5, 0.5, 1.39, 1.74, 0.023, 0.0289, 74.7};
       /*NRYieldsParam.push_back(
           11.);  // alpha, for NR model. See http://nest.physics.ucdavis.edu

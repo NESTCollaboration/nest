@@ -163,6 +163,8 @@ photonstream NESTcalc::GetPhotonTimes(INTERACTION_TYPE species,
 
 double NESTcalc::RecombOmegaNR(double elecFrac,
                                const std::vector<double> &NRERWidthsParam) {
+  if (ValidityTests::nearlyEqual(ATOM_NUM, 18.) && NRERWidthsParam[4] == 0.)
+    return 0.;  // LAr has no non-binomial recombination term.
   double omega =
       NRERWidthsParam[2] * exp(-0.5 * pow(elecFrac - NRERWidthsParam[3], 2.) /
                                (NRERWidthsParam[4] * NRERWidthsParam[4]));
@@ -172,6 +174,8 @@ double NESTcalc::RecombOmegaNR(double elecFrac,
 
 double NESTcalc::RecombOmegaER(double efield, double elecFrac, double numQuanta,
                                const std::vector<double> &NRERWidthsParam) {
+  if (ValidityTests::nearlyEqual(ATOM_NUM, 18.) && NRERWidthsParam[9] == 0.)
+    return 0.;  // LAr has no non-binomial recombination term.
   double ampl;
   ampl = 0.07 + (NRERWidthsParam[7] - 0.07) /
     pow(1. + pow(efield / 295.2, 251.6), 0.0069114);
@@ -346,16 +350,21 @@ QuantaResult NESTcalc::GetQuanta(const YieldResult &yields, double density,
     return result;
   }
 
-  // set omega (non-binomial recombination fluctuations parameter) according to
-  // whether the Lindhard <1, i.e. this is NR.
-  double omega = yields.Lindhard < 1
-                     ? RecombOmegaNR(elecFrac, NRERWidthsParam)
-                     : RecombOmegaER(yields.ElectricField, elecFrac, Nq_mean
-                                     , NRERWidthsParam);
-  if (ValidityTests::nearlyEqual(ATOM_NUM, 18.))
-    omega = 0.0;  // Ar has no non-binom sauce
-  double lambdaChen; if ( NRERWidthsParam[2] < 0. && yields.Lindhard < 1 ) lambdaChen = 1.0 + NRERWidthsParam[2];
-  else lambdaChen = 1.0; if ( lambdaChen <= 0. ) lambdaChen = 1E-6;
+  double omega, lambdaChen;
+  if (ValidityTests::nearlyEqual(ATOM_NUM, 18.)) {
+    // Argon uses the full binomial recombination variance.
+    omega = 0.0;
+    lambdaChen = 1.0;
+  } else {
+    const bool isNR = yields.Lindhard < 1.;
+    omega = isNR ? RecombOmegaNR(elecFrac, NRERWidthsParam)
+                 : RecombOmegaER(yields.ElectricField, elecFrac, Nq_mean,
+                                 NRERWidthsParam);
+    lambdaChen = isNR && NRERWidthsParam[2] < 0.
+                     ? 1.0 + NRERWidthsParam[2]
+                     : 1.0;
+    if (lambdaChen <= 0.) lambdaChen = 1E-6;
+  }
   double Variance = lambdaChen * // Binomial recombination suppressant -- from Chen Ding's Migdal work (Brown U.)
     recombProb * (1. - recombProb) * Ni + omega * omega * Ni * Ni;
   if ( lambdaChen != 1. && omega != 0. ) cerr << "CAUTION - Contradictory recomb fluct parameter values" << endl;
@@ -779,36 +788,44 @@ YieldResult NESTcalc::GetYieldNROld(
 YieldResult NESTcalc::GetYieldNR(double energy, double density, double dfield,
                                  double massNum,
                                  const std::vector<double> &NRYieldsParam) {
-  if (ValidityTests::nearlyEqual(ATOM_NUM, 18.))
-    massNum = fdetector->get_molarMass();
+  const bool isArgon = ValidityTests::nearlyEqual(ATOM_NUM, 18.);
 
   if (NRYieldsParam.size() < 12) {
     throw std::runtime_error(
         "ERROR: You need a minimum of 12 nuisance parameters for the mean "
         "yields.");
   }
-  if ( energy > HIGH_E_NR ) {
+  if (isArgon && energy == 0.)
+    return {0., 0., 0., 0., dfield, -999.};
+
+  if (!isArgon && energy > HIGH_E_NR) {
     static std::once_flag henr_print_statement;
     std::call_once(henr_print_statement, []() {
 	cerr << "\nWARNING: No data out here, you are beyond the AmBe endpoint of about 300 keV.\n";
       });
   }
-  int massNumber;
   double ScaleFactor[2] = {1., 1.};
-  if (ValidityTests::nearlyEqual(massNum, 0.))
-    massNumber = RandomGen::rndm()->SelectRanXeAtom();
-  else {
-    massNumber = int(massNum);
+  if (!isArgon) {
+    const int massNumber = ValidityTests::nearlyEqual(massNum, 0.)
+                               ? RandomGen::rndm()->SelectRanXeAtom()
+                               : int(massNum);
+    ScaleFactor[0] = sqrt(fdetector->get_molarMass() / (double)massNumber);
+    ScaleFactor[1] = ScaleFactor[0];
   }
-  ScaleFactor[0] = sqrt(fdetector->get_molarMass() / (double)massNumber);
-  ScaleFactor[1] = ScaleFactor[0];
   double Nq = NRYieldsParam[0] * pow(energy, NRYieldsParam[1]) + McMConst;
   if (!fdetector->get_OldW13eV() && ValidityTests::nearlyEqual(ATOM_NUM, 54.)) Nq *= ZurichEXOW;
-  double ThomasImel = NRYieldsParam[2] * pow(dfield, NRYieldsParam[3]) *
+  // Use 10 V/cm only in the LAr yield fit for nominal zero-field data.
+  const double field = isArgon && dfield == 0. ? 10. : dfield;
+  double ThomasImel = NRYieldsParam[2] * pow(field, NRYieldsParam[3]) *
                       pow(density / DENSITY, 0.3);
-                      
-  double p = NRYieldsParam[9];  
-  if (NRYieldsParam.size() >= 15) {
+
+  double c = NRYieldsParam[4];
+  double p = NRYieldsParam[9];
+  if (isArgon) {
+    // The legacy 12-parameter vector has a field-independent offset.
+    if (NRYieldsParam.size() >= 13)
+      c *= pow(field / 200., NRYieldsParam[12]);
+  } else if (NRYieldsParam.size() >= 15) {
     const double a = NRYieldsParam[12];
     const double b = NRYieldsParam[13];
     const double E0 = NRYieldsParam[14];
@@ -819,13 +836,12 @@ YieldResult NESTcalc::GetYieldNR(double energy, double density, double dfield,
       p = 0.5;
     }
   }
-  double Qy =
-      1. / (ThomasImel * pow(energy + NRYieldsParam[4], p));
+  double Qy = 1. / (ThomasImel * pow(energy + c, p));
 
   Qy *= 1. - 1. / pow(1. + pow((energy / NRYieldsParam[5]), NRYieldsParam[6]),
                       NRYieldsParam[10]);
                       
-  if (!fdetector->get_OldW13eV()) Qy *= ZurichEXOQ;
+  if (!isArgon && !fdetector->get_OldW13eV()) Qy *= ZurichEXOQ;
   double Ly = Nq / energy - Qy;
   if (Qy < 0.0) Qy = 0.0;
   if (Ly < 0.0) Ly = 0.0;
